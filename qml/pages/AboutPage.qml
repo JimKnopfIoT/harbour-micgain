@@ -99,6 +99,19 @@ Page {
                     + "point.")
             }
 
+            SectionHeader { text: qsTr("Phone calls") }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.primaryColor
+                text: qsTr("Phone calls are not affected: their audio runs "
+                    + "directly between the modem and the audio chip, not "
+                    + "through PulseAudio recording streams.")
+            }
+
             SectionHeader { text: qsTr("License") }
 
             Label {

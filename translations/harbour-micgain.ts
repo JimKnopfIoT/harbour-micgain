@@ -59,6 +59,14 @@
         <source>GNU GPLv3 or later. No warranty — the change can always be undone via “Reset to 100 %”.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Phone calls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Phone calls are not affected: their audio runs directly between the modem and the audio chip, not through PulseAudio recording streams.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AppPickerPage</name>
@@ -182,6 +190,10 @@
         <location filename="../qml/pages/MainPage.qml" line="175"/>
         <source>%1 %</source>
         <extracomment>%1 is the stored gain percentage</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does not work for phone calls.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

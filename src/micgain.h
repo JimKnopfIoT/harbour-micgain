@@ -7,12 +7,13 @@
 
   Sailfish's module-stream-restore-nemo does not speak the standard
   ext-stream-restore protocol, so the database cannot be edited directly.
-  Instead, both reading and writing briefly open a real record stream whose
-  application.name is "Advanced Camera": on connect PulseAudio applies the
-  stored volume (that is the read), and setting the stream's volume makes the
-  module persist the new value under the shared id (that is the write). The
-  microphone is therefore active for a fraction of a second per operation;
-  no audio data is read or kept.
+  Writing therefore briefly opens a real record stream whose application.name
+  is "Advanced Camera" and sets its volume; the module persists the new value
+  under the shared id. The microphone is active for a fraction of a second
+  per write; no audio data is read or kept.
+
+  Reading only parses the database file. It never touches PulseAudio or the
+  microphone, so opening the app has no effect on the audio system.
 */
 #ifndef MICGAIN_H
 #define MICGAIN_H
@@ -29,8 +30,7 @@ class MicGain : public QObject
     // The application name whose stored volume is read/written. Each name
     // has its own independent entry in PulseAudio's stream-restore database.
     Q_PROPERTY(QString target READ target WRITE setTarget NOTIFY changed)
-    // Last value read back from PulseAudio for the current target, in
-    // percent; 0 = not yet known.
+    // Stored value of the current target in percent; 0 = not known.
     Q_PROPERTY(int currentPercent READ currentPercent NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     // Human-readable error of the last operation, "" if it succeeded.
@@ -51,12 +51,12 @@ public:
     int resetDone() const { return m_resetDone; }
     int resetTotal() const { return m_resetTotal; }
 
-    Q_INVOKABLE void refresh();          // read the stored value
+    Q_INVOKABLE void refresh();          // read the stored value from disk
     Q_INVOKABLE void apply(int percent); // set and persist a new value
 
     // Sets every recording entry found by scanTargets() back to 100 % —
     // including the hidden per-process QtPulseAudio:<pid> ones — one after
-    // the other on a worker thread. Ends with a read of the current target.
+    // the other on a worker thread.
     Q_INVOKABLE void resetAll();
 
     // Application names that already have a recording entry in PulseAudio's
@@ -79,15 +79,23 @@ public:
 signals:
     void changed();
     // Internal: emitted from the worker thread, queued into the GUI thread.
-    void workerDone(int percent, const QString &error);
+    void workerWrote(const QString &name, int percent);
+    void workerDone(const QString &error);
     void workerProgress(int done);
 
 private slots:
-    void onWorkerDone(int percent, const QString &error);
+    void onWorkerWrote(const QString &name, int percent);
+    void onWorkerDone(const QString &error);
     void onWorkerProgress(int done);
 
 private:
-    void start(int setPercent); // setPercent < 0 = read only
+    // Stored percent for an app, 100 if it has no entry, -1 if unreadable.
+    int storedPercent(const QString &name) const;
+
+    struct Written { int percent; qint64 when; };
+    // Values written in this session; they win over the file until
+    // PulseAudio has saved it.
+    QHash<QString, Written> m_written;
 
     QString m_target = QStringLiteral("Advanced Camera");
     int m_percent = 0;

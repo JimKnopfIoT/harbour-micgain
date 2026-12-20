@@ -50,6 +50,14 @@ Sailfish OS reuses through libhybris — is configured with a far too low
 microphone input gain for the camcorder path. Fixing it properly would mean
 changing vendor audio configuration on the device.
 
+## What it does not fix: phone calls
+
+Mic Gain cannot make you louder in **phone calls**. Call audio normally runs
+directly between the modem and the audio chip; PulseAudio only switches the
+routing, so there is no recording stream whose volume could be raised. If
+callers hear you too quietly, the call path of the device's audio
+configuration is the place to fix it — please report it to the vendor.
+
 ## How the fix works
 
 PulseAudio remembers a volume per application (stream-restore) and re-applies
@@ -62,6 +70,11 @@ Mic Gain writes a boosted recording volume into exactly that memory:
   name* and sets its volume — the module persists the value under the shared
   restore id. The microphone is active for a fraction of a second; nothing is
   recorded or stored.
+- The stream uses the format the microphone source already has, so the audio
+  HAL input does not have to be reconfigured for it.
+- Reading is passive: the stored values come straight from PulseAudio's
+  database file. Opening the app or switching between apps does not touch the
+  microphone; only **Apply** and the reset entries do.
 - The boost then applies automatically to every future recording of that app.
   Mic Gain does not need to be running for that.
 - Everything is per app and revertible at any time ("Reset to 100 %", or
@@ -92,6 +105,21 @@ Qt apps (e.g. Speech Note) record under a per-process name
 the list — a gain set on one would hit whatever later process happens to get
 that pid — but "Reset all" covers them.
 
+## If audio breaks
+
+Measured and tested on the Xperia 10 III only. On the Commodore Callback 8020
+a user reported a lost PulseAudio connection and silent phone calls after
+applying a gain with an earlier version
+([issue #1](../../issues/1)); the cause is not confirmed yet. If that happens
+to you, uninstall the app and reboot. If audio is still broken, move the
+stored volumes aside and reboot again — this resets the volumes of *all* apps:
+
+```sh
+systemctl --user stop pulseaudio.socket pulseaudio.service
+mkdir -p ~/pulse-backup
+mv ~/.config/pulse/*-stream-volumes.simple ~/pulse-backup/
+```
+
 ## Installing
 
 Grab the RPM from the [releases](../../releases) and install it, e.g.:
@@ -112,10 +140,10 @@ With the Sailfish Platform SDK:
 mb2 -t SailfishOS-5.0.0.62-aarch64 build
 ```
 
-LLM assisted development
-
 ## License
 
 GPL-3.0-or-later. No warranty — but the whole change is a single volume value
 in the user's own PulseAudio configuration, and "Reset to 100 %" restores the
 system default at any time.
+
+LLM assisted development

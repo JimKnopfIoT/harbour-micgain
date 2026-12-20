@@ -139,6 +139,15 @@ Page {
                     + "down → About.")
             }
 
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                text: qsTr("Does not work for phone calls.")
+            }
+
             Slider {
                 id: gainSlider
                 width: parent.width

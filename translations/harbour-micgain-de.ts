@@ -48,6 +48,14 @@
         <source>GNU GPLv3 or later. No warranty — the change can always be undone via “Reset to 100 %”.</source>
         <translation>GNU GPLv3 oder neuer. Keine Gewähr — die Änderung lässt sich jederzeit über „Auf 100 % zurücksetzen&quot; rückgängig machen.</translation>
     </message>
+    <message>
+        <source>Phone calls</source>
+        <translation>Telefonate</translation>
+    </message>
+    <message>
+        <source>Phone calls are not affected: their audio runs directly between the modem and the audio chip, not through PulseAudio recording streams.</source>
+        <translation>Telefonate werden nicht beeinflusst: Ihr Ton läuft direkt zwischen Modem und Audiochip, nicht über PulseAudio-Aufnahmestreams.</translation>
+    </message>
 </context>
 <context>
     <name>AppPickerPage</name>
@@ -150,6 +158,10 @@
         <source>%1 temporary entries (QtPulseAudio:…) are hidden: Qt apps get a new one each time they start, so a gain set there would hit a random later process. “Reset all apps to 100 %” includes them.</source>
         <extracomment>%1 is the number of hidden entries</extracomment>
         <translation>%1 temporäre Einträge (QtPulseAudio:…) sind ausgeblendet: Qt-Apps bekommen bei jedem Start einen neuen, eine dort gesetzte Verstärkung träfe also einen zufälligen späteren Prozess. „Alle Apps auf 100 % zurücksetzen“ erfasst sie mit.</translation>
+    </message>
+    <message>
+        <source>Does not work for phone calls.</source>
+        <translation>Wirkt nicht bei Telefonaten.</translation>
     </message>
 </context>
 </TS>

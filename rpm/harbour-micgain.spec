@@ -4,7 +4,7 @@
 # Neutral packaging metadata — no personal identifiers.
 Name:       harbour-micgain
 Summary:    Fix quiet camera recordings (microphone gain)
-Version:    0.4.0
+Version:    0.4.1
 Release:    1
 # Neutral build host so built RPMs carry no real hostname/domain.
 %define _buildhost reproducible-builder
@@ -56,6 +56,12 @@ desktop-file-install --delete-original \
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Sun Dec 20 2026 harbour-micgain contributors 0.4.1-1
+- Opening the app or switching between apps no longer opens a microphone
+  stream; stored values are read from PulseAudio's database file.
+- Writing uses the microphone source's current format instead of a fixed
+  48 kHz mono, so the audio HAL input is not reconfigured for it.
+- App and README state that phone calls are not affected.
 * Sat Oct 24 2026 harbour-micgain contributors 0.4.0-1
 - "Reset all apps to 100 %" in the pull-down menu: sets every recording
   entry back to the system default in one go, with progress display.
